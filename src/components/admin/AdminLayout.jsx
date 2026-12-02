@@ -3,6 +3,7 @@ import { useState, useEffect } from 'react';
 import { LayoutDashboard, Package, Tags, ShoppingCart, LogOut, Store, Settings, MessageCircle, Users, Sun, Moon, Ruler, Percent, BookOpen, Mail } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { useTheme } from '../../context/ThemeContext';
+import { orderApi, contactApi } from '../../api';
 import AdminPageTitleContext from './AdminPageTitleContext';
 
 const nav = [
@@ -26,8 +27,30 @@ const AdminLayout = ({ children }) => {
   const { theme, toggleTheme } = useTheme();
   const [pageTitle, setPageTitle] = useState('');
   const [headerActions, setHeaderActions] = useState(null);
+  const [badges, setBadges] = useState({ orders: 0, messages: 0 });
   const navigate = useNavigate();
   const location = useLocation();
+
+  useEffect(() => {
+    let active = true;
+    const loadCounts = async () => {
+      try {
+        const [orders, messages] = await Promise.all([
+          orderApi.list().catch(() => []),
+          contactApi.list().catch(() => []),
+        ]);
+        if (!active) return;
+        const pendingOrders = Array.isArray(orders) ? orders.filter((o) => o.status === 'pending').length : 0;
+        const unreadMsgs = Array.isArray(messages)
+          ? messages.filter((m) => !m.is_read && !m.read && m.subject !== 'Newsletter Subscription').length
+          : 0;
+        setBadges({ orders: pendingOrders, messages: unreadMsgs });
+      } catch {}
+    };
+    loadCounts();
+    const timer = setInterval(loadCounts, 30000);
+    return () => { active = false; clearInterval(timer); };
+  }, [location.pathname]);
 
   useEffect(() => {
     setPageTitle('');
@@ -64,7 +87,17 @@ const AdminLayout = ({ children }) => {
                 }
               >
                 <item.icon className="h-5 w-5" />
-                {item.label}
+                <span className="flex-1">{item.label}</span>
+                {item.to === '/admin/orders' && badges.orders > 0 && (
+                  <span className="bg-red-500 text-white text-[11px] font-bold px-2 py-0.5 rounded-full leading-none">
+                    {badges.orders}
+                  </span>
+                )}
+                {item.to === '/admin/messages' && badges.messages > 0 && (
+                  <span className="bg-red-500 text-white text-[11px] font-bold px-2 py-0.5 rounded-full leading-none">
+                    {badges.messages}
+                  </span>
+                )}
               </NavLink>
             ))}
           </nav>
