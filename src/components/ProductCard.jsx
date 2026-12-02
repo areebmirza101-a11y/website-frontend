@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { Heart } from 'lucide-react';
 import { useCart } from '../context/CartContext';
 import { useWishlist } from '../context/WishlistContext';
@@ -8,6 +8,7 @@ import { money, productImage, categoryName } from '../lib/format';
 import { assetUrl } from '../api/client';
 
 const ProductCard = ({ product }) => {
+  const navigate = useNavigate();
   const { addToCart, cartItems } = useCart();
   const { toggleWishlist, isInWishlist } = useWishlist();
   const { getProductSale } = useSales();
@@ -15,6 +16,7 @@ const ProductCard = ({ product }) => {
 
   const quickAdd = (e) => {
     e.preventDefault();
+    e.stopPropagation();
     const size = product.sizes?.[0] || null;
     const color = product.colors?.[0] || null;
     addToCart(product, { size, color, quantity: 1 });
@@ -30,7 +32,10 @@ const ProductCard = ({ product }) => {
   const currentPrice = saleInfo ? saleInfo.salePrice : product.price;
 
   return (
-    <div className="group flex flex-col h-full bg-white rounded-[2rem] overflow-hidden transition-all duration-500 hover:-translate-y-1 hover:shadow-[0_12px_28px_rgba(0,0,0,0.08)] hover:shadow-accent/15 border border-gray-200 shadow-sm p-2 relative">
+    <div
+      onClick={() => navigate(targetUrl)}
+      className="group flex flex-col h-full bg-white rounded-[2rem] overflow-hidden transition-all duration-500 hover:-translate-y-1 hover:shadow-[0_12px_28px_rgba(0,0,0,0.08)] hover:shadow-accent/15 border border-gray-200 shadow-sm p-2 relative cursor-pointer"
+    >
       {/* Top Image Section */}
       <div className="relative aspect-[4/5] overflow-hidden bg-gradient-to-b from-gray-50 to-gray-100 block rounded-[1.5rem]">
         <Link to={targetUrl} className="block w-full h-full">
