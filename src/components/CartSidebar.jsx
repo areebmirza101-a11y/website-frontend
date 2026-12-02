@@ -55,12 +55,12 @@ const CartSidebar = () => {
                         <Trash2 className="h-4 w-4" />
                       </button>
                     </div>
-                    {(item.size || item.color) && (
+                    {(item.size || item.color || item.option) && (
                       <p className="text-xs text-gray-500 font-bold uppercase tracking-widest mt-1.5">
-                        {[item.size, item.color].filter(Boolean).join(' · ')}
+                        {[item.size, item.option, item.color].filter(Boolean).join(' · ')}
                       </p>
                     )}
-                    <p className="text-sm font-bold text-ink mt-2">{formatPrice(item.price)}</p>
+                    <p className="text-sm font-bold text-ink mt-2">{money(item.price)}</p>
                   </div>
                   <div className="flex items-center bg-gray-100 rounded-xl w-fit mt-3 border border-gray-200 shadow-sm">
                     <button onClick={() => updateQuantity(item.key, item.quantity - 1)} className="p-2 text-gray-500 hover:text-ink transition-colors">
