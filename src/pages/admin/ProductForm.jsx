@@ -77,7 +77,7 @@ const ProductForm = () => {
           setExistingImages(p?.images || []);
           const main = (p?.images || []).find((i) => i.is_main);
           if (main) setMainImagePreview(assetUrl(main.url));
-    toast.success('Main image updated');
+    toast.success('Main image updated', { id: 'main-image-updated' });
         }).catch(err => {
           console.error('Error fetching product:', err);
           setError('Failed to load product data: ' + err.message);
