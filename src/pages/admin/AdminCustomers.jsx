@@ -1,3 +1,4 @@
+import toast from 'react-hot-toast';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Users, ArrowLeft, Mail, Package, ShoppingBag, Calendar, Trash2, AlertTriangle, Plus, X } from 'lucide-react';
@@ -149,6 +150,7 @@ const AddCustomerModal = ({ onClose, onAdded }) => {
     setBusy(true);
     try {
       const created = await adminApi.createCustomer({ email, name });
+      toast.success('Customer added successfully');
       onAdded(created);
       onClose();
     } catch (error) {
@@ -226,6 +228,7 @@ const AdminCustomers = () => {
     setBusy(true);
     try {
       await adminApi.deleteCustomer(toDelete.id);
+      toast.success('Customer deleted successfully');
       setCustomers((prev) => prev.filter((c) => c.id !== toDelete.id));
       setToDelete(null);
     } catch (e) {
