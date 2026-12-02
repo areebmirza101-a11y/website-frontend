@@ -17,7 +17,21 @@ export const setGlobalNavigate = (navigate) => {
   globalNavigate = navigate;
 };
 
+const getCache = new Map();
+const CACHE_TTL = 60 * 1000;
+const CACHEABLE_PREFIXES = ['/products', '/categories', '/settings/public', '/hero-content', '/sales', '/testimonials', '/blogs'];
+
 export async function apiFetch(path, { method = 'GET', body, auth = false, headers = {}, skipErrorRedirect = false } = {}) {
+  const isCacheableGet = method === 'GET' && !auth && CACHEABLE_PREFIXES.some((p) => path.startsWith(p));
+  if (isCacheableGet) {
+    const cached = getCache.get(path);
+    if (cached && Date.now() - cached.ts < CACHE_TTL) {
+      return cached.data;
+    }
+  } else if (method !== 'GET') {
+    getCache.clear();
+  }
+
   const opts = { method, headers: { ...headers } };
 
   if (body instanceof FormData) {
@@ -67,5 +81,8 @@ export async function apiFetch(path, { method = 'GET', body, auth = false, heade
     throw err;
   }
 
+  if (isCacheableGet) {
+    getCache.set(path, { data, ts: Date.now() });
+  }
   return data;
 }
