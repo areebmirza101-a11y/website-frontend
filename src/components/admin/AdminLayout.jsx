@@ -48,9 +48,8 @@ const AdminLayout = ({ children }) => {
       } catch {}
     };
     loadCounts();
-    const timer = setInterval(loadCounts, 5000);
     window.addEventListener('focus', loadCounts);
-    return () => { active = false; clearInterval(timer); window.removeEventListener('focus', loadCounts); };
+    return () => { active = false; window.removeEventListener('focus', loadCounts); };
   }, [location.pathname]);
 
   useEffect(() => {
