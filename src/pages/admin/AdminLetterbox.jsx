@@ -304,8 +304,17 @@ const AdminLetterbox = () => {
                 disabled={sending || activeRecipientsCount === 0 || !subject.trim() || !message.trim()}
                 className="w-full inline-flex items-center justify-center gap-2 bg-gray-900 hover:bg-accent text-white px-6 py-3.5 rounded-xl font-bold text-xs uppercase tracking-widest transition-all shadow-md disabled:opacity-50 disabled:cursor-not-allowed"
               >
-                <Send className="w-4 h-4" />
-                <span>Send Broadcast to {activeRecipientsCount} Customer(s)</span>
+                {sending ? (
+                  <>
+                    <span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                    <span>Sending…</span>
+                  </>
+                ) : (
+                  <>
+                    <Send className="w-4 h-4" />
+                    <span>Send Broadcast to {activeRecipientsCount} Customer(s)</span>
+                  </>
+                )}
               </button>
             </div>
           </div>
