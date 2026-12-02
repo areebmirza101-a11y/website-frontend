@@ -167,21 +167,7 @@ const AdminLetterbox = () => {
         </div>
       </div>
 
-      {/* Result Alert if just sent */}
-      {lastResult && (
-        <div className="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-800 flex items-center justify-between gap-3 text-xs sm:text-sm">
-          <div className="flex items-center gap-2">
-            <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0" />
-            <span>
-              <strong>Broadcast complete:</strong> Sent to <strong>{lastResult.sentCount}</strong> customer(s) successfully!
-              {lastResult.failedCount > 0 && ` (${lastResult.failedCount} failed)`}
-            </span>
-          </div>
-          <button onClick={() => setLastResult(null)} className="font-bold underline text-xs">
-            Dismiss
-          </button>
-        </div>
-      )}
+
 
       {/* Main Grid: Form (Left) & Preview (Right) */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
