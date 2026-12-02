@@ -432,9 +432,6 @@ const ProductForm = () => {
                 <div key={img.id} className="relative w-20 h-24">
                   <img src={assetUrl(img.url)} alt="" className="w-full h-full object-cover rounded-lg" />
                   {img.is_main && <span className="absolute top-1 left-1 bg-accent text-white text-[10px] px-1 rounded">Main</span>}
-                  <div className="absolute bottom-1 left-1 bg-black/60 text-white text-[10px] px-1 rounded">
-                    {img.price ? `$${parseFloat(img.price).toFixed(2)}` : '—'}
-                  </div>
                   <button type="button" onClick={() => removeExistingImage(img.id)} className="absolute -top-2 -right-2 bg-red-500 text-white rounded-full p-1">
                     <X className="h-3 w-3" />
                   </button>
@@ -453,17 +450,6 @@ const ProductForm = () => {
               {detailFiles.map((file, idx) => (
                 <div key={idx} className="relative w-20 h-24">
                   <img src={detailPreviews[idx] || URL.createObjectURL(file)} alt={`Detail ${idx + 1}`} className="w-full h-full object-cover rounded-lg" />
-                  <div className="absolute bottom-1 left-1 bg-black/60 text-white text-[10px] px-1 rounded">
-                    <input
-                      type="number"
-                      step="0.01"
-                      min="0"
-                      placeholder="Price"
-                      value={detailPrices[idx] || ''}
-                      onChange={(e) => handleDetailPriceChange(idx, e.target.value)}
-                      className="w-16 bg-black/40 text-white text-[10px] px-1 py-0.5 rounded border border-gray-600 outline-none"
-                    />
-                  </div>
                 </div>
               ))}
             </div>
