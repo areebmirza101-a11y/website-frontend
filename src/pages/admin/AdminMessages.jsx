@@ -53,6 +53,14 @@ const AdminMessages = () => {
 
   useEffect(() => {
     load();
+    const quietRefresh = () => {
+      contactApi.list().then((data) => {
+        if (Array.isArray(data)) setMessages(data);
+      }).catch(() => {});
+    };
+    const timer = setInterval(quietRefresh, 5000);
+    window.addEventListener('focus', quietRefresh);
+    return () => { clearInterval(timer); window.removeEventListener('focus', quietRefresh); };
   }, []);
 
   const handleToggleRead = async (id, currentReadState, e) => {
