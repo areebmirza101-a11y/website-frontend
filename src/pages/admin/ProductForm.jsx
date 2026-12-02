@@ -8,7 +8,7 @@ import { useAdminTitle } from '../../components/admin/useAdminTitle';
 
 const empty = {
   name: '', description: '', price: '', sku: '', material: '',
-  sizes: '', colors: '', stock: 0, main_category_id: '', sub_category_id: '', featured: false, show_in_hero: false, active: true, size_guide_id: '', faqs: []
+  sizes: '', colors: '', stock: 0, main_category_id: '', sub_category_id: '', featured: false, show_in_hero: false, active: true, size_guide_id: '', faqs: [], options: []
 };
 
 const ProductForm = () => {
@@ -25,6 +25,12 @@ const ProductForm = () => {
   const [detailPreviews, setDetailPreviews] = useState([]);
   const [detailPrices, setDetailPrices] = useState({});
   const [sizeGuides, setSizeGuides] = useState([]);
+  const [sizePresets, setSizePresets] = useState(() => {
+    try { return JSON.parse(localStorage.getItem('velmoras_size_presets') || '[]'); } catch { return []; }
+  });
+  const [optionPresets, setOptionPresets] = useState(() => {
+    try { return JSON.parse(localStorage.getItem('velmoras_option_presets') || '[]'); } catch { return []; }
+  });
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null);
 
@@ -57,6 +63,7 @@ const ProductForm = () => {
             sku: p?.sku || '',
             material: p?.material || '',
             sizes: Array.isArray(p?.sizes) ? p.sizes.join(', ') : (p?.sizes || ''),
+            options: Array.isArray(p?.options) ? p.options : [],
             colors: Array.isArray(p?.colors) ? p.colors.join(', ') : (p?.colors || ''),
             stock: p?.stock ?? 0,
             main_category_id: mainCatId,
@@ -160,6 +167,28 @@ const ProductForm = () => {
         sku: form.sku || undefined,
         faqs: (form.faqs || []).filter(item => item && (item.question?.trim() || item.answer?.trim())),
       };
+      if (payload.sizes?.length) {
+        const sStr = payload.sizes.join(', ');
+        if (!sizePresets.includes(sStr)) {
+          const next = [sStr, ...sizePresets].slice(0, 15);
+          setSizePresets(next);
+          localStorage.setItem('velmoras_size_presets', JSON.stringify(next));
+        }
+      }
+      if (form.options?.length) {
+        payload.options = form.options.filter((o) => o && o.label?.trim()).map((o) => ({
+          label: o.label.trim(),
+          price: o.price !== '' && o.price != null ? parseFloat(o.price) : null,
+        }));
+        const key = JSON.stringify(payload.options);
+        if (payload.options.length && !optionPresets.some((p) => JSON.stringify(p) === key)) {
+          const next = [payload.options, ...optionPresets].slice(0, 15);
+          setOptionPresets(next);
+          localStorage.setItem('velmoras_option_presets', JSON.stringify(next));
+        }
+      } else {
+        payload.options = [];
+      }
       const saved = isEdit ? await productApi.update(id, payload) : await productApi.create(payload);
 
       if (mainImageFile) {
@@ -260,7 +289,21 @@ const ProductForm = () => {
           </div>
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <label className={label}>Sizes (comma-separated)</label>
+              <div className="flex items-center justify-between mb-1">
+                <label className={label + ' mb-0'}>Sizes (comma-separated)</label>
+                {sizePresets.length > 0 && (
+                  <select
+                    value=""
+                    onChange={(e) => e.target.value && setForm((f) => ({ ...f, sizes: e.target.value }))}
+                    className="text-xs border border-gray-200 rounded-lg px-2 py-1 text-gray-600 bg-gray-50"
+                  >
+                    <option value="">Use saved sizes…</option>
+                    {sizePresets.map((sp, i) => (
+                      <option key={i} value={sp}>{sp}</option>
+                    ))}
+                  </select>
+                )}
+              </div>
               <input value={form.sizes} onChange={set('sizes')} className={input} placeholder="S, M, L, XL" />
               <p className="text-xs text-gray-400 mt-1">Leave blank to auto-extract from Size Guide.</p>
             </div>
@@ -268,6 +311,79 @@ const ProductForm = () => {
               <label className={label}>Colors (comma-separated)</label>
               <input value={form.colors} onChange={set('colors')} className={input} placeholder="Black, White" />
             </div>
+          </div>
+
+          {/* Select Options (Dropdown variants with optional price) */}
+          <div className="pt-2 border-t border-gray-100">
+            <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
+              <label className={label + ' mb-0'}>Select Options (Dropdown)</label>
+              <div className="flex items-center gap-2">
+                {optionPresets.length > 0 && (
+                  <select
+                    value=""
+                    onChange={(e) => {
+                      if (!e.target.value) return;
+                      const chosen = optionPresets[parseInt(e.target.value, 10)];
+                      if (chosen) setForm((f) => ({ ...f, options: chosen.map((o) => ({ ...o })) }));
+                    }}
+                    className="text-xs border border-gray-200 rounded-lg px-2 py-1 text-gray-600 bg-gray-50"
+                  >
+                    <option value="">Use saved options…</option>
+                    {optionPresets.map((op, i) => (
+                      <option key={i} value={i}>
+                        {op.map((o) => o.label).join(' / ')}
+                      </option>
+                    ))}
+                  </select>
+                )}
+                <button
+                  type="button"
+                  onClick={() => setForm((f) => ({ ...f, options: [...(f.options || []), { label: '', price: '' }] }))}
+                  className="inline-flex items-center gap-1 text-xs font-medium text-gray-700 bg-gray-100 hover:bg-gray-200 px-2.5 py-1 rounded-lg"
+                >
+                  <Plus className="h-3.5 w-3.5" /> Add Option
+                </button>
+              </div>
+            </div>
+            {(form.options || []).length === 0 ? (
+              <p className="text-xs text-gray-400">No dropdown options added (e.g. Pant and Shirt - $240, Complete Suit - $360).</p>
+            ) : (
+              <div className="space-y-2">
+                {(form.options || []).map((opt, idx) => (
+                  <div key={idx} className="flex items-center gap-2">
+                    <input
+                      value={opt.label}
+                      onChange={(e) => {
+                        const next = [...form.options];
+                        next[idx] = { ...next[idx], label: e.target.value };
+                        setForm((f) => ({ ...f, options: next }));
+                      }}
+                      placeholder="Option name (e.g. Pant and Shirt)"
+                      className={input + ' flex-1'}
+                    />
+                    <input
+                      type="number"
+                      step="0.01"
+                      value={opt.price ?? ''}
+                      onChange={(e) => {
+                        const next = [...form.options];
+                        next[idx] = { ...next[idx], price: e.target.value };
+                        setForm((f) => ({ ...f, options: next }));
+                      }}
+                      placeholder="Price ($)"
+                      className={input + ' w-32'}
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setForm((f) => ({ ...f, options: f.options.filter((_, i) => i !== idx) }))}
+                      className="p-2 text-red-500 hover:bg-red-50 rounded-lg"
+                    >
+                      <Trash2 className="h-4 w-4" />
+                    </button>
+                  </div>
+                ))}
+              </div>
+            )}
           </div>
           <div className="flex gap-6 pt-2">
             <label className="flex items-center gap-2 text-sm text-gray-700">

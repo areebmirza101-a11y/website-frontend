@@ -18,6 +18,7 @@ const UserProductDetails = () => {
   const [loading, setLoading] = useState(true);
   const [activeImg, setActiveImg] = useState(null);
   const [size, setSize] = useState(null);
+  const [selectedOption, setSelectedOption] = useState(null);
   const [color, setColor] = useState(null);
   const [isAdded, setIsAdded] = useState(false);
   const [error, setError] = useState(null);
@@ -70,7 +71,17 @@ const UserProductDetails = () => {
   const soldOut = product.stock <= 0;
   const handleAddToCart = () => {
     if (soldOut) return;
-    addToCart(product, { size, color, quantity: 1 });
+    if (product.options?.length > 0 && !selectedOption) {
+      toast.error('Please select an option');
+      return;
+    }
+    addToCart(product, {
+      size,
+      color,
+      option: selectedOption?.label || null,
+      price: selectedOption?.price ?? null,
+      quantity: 1,
+    });
     setIsAdded(true);
     setTimeout(() => setIsAdded(false), 2000);
   };
@@ -291,20 +302,41 @@ const UserProductDetails = () => {
                       <Link to="/size-guide" className="text-xs text-gray-500 hover:text-ink underline">Size Guide</Link>
                     )}
                   </div>
-                  <div className="flex flex-wrap gap-3">
+                  <select
+                    value={size || ''}
+                    onChange={(e) => setSize(e.target.value || null)}
+                    className="w-full px-4 py-3 rounded-lg border border-gray-300 bg-white text-sm text-ink focus:outline-none focus:border-ink"
+                  >
+                    <option value="">Choose an option</option>
                     {displaySizes.map((s) => (
-                      <button
-                        key={s}
-                        onClick={() => setSize(s)}
-                        className={`w-12 h-12 rounded-lg font-medium text-sm transition-colors ${size === s ? 'bg-ink text-white' : 'border border-gray-200 bg-white text-gray-600 hover:border-ink'}`}
-                      >
-                        {s}
-                      </button>
+                      <option key={s} value={s}>{s}</option>
                     ))}
-                  </div>
+                  </select>
                 </div>
               ) : null;
             })()}
+
+            {/* Select Option */}
+            {product.options?.length > 0 && (
+              <div className="mb-6">
+                <p className="text-sm font-semibold text-ink mb-3">Select Option</p>
+                <select
+                  value={selectedOption ? selectedOption.label : ''}
+                  onChange={(e) => {
+                    const found = product.options.find((o) => o.label === e.target.value);
+                    setSelectedOption(found || null);
+                  }}
+                  className="w-full px-4 py-3 rounded-lg border border-gray-300 bg-white text-sm text-ink focus:outline-none focus:border-ink"
+                >
+                  <option value="">Choose an option</option>
+                  {product.options.map((opt, idx) => (
+                    <option key={idx} value={opt.label}>
+                      {opt.label}{opt.price != null ? ` (${money(opt.price)})` : ''}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            )}
 
             {/* Colors */}
             {product.colors?.length > 0 && (

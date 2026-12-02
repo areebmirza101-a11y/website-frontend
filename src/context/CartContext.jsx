@@ -22,18 +22,19 @@ export const CartProvider = ({ children }) => {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(cartItems));
   }, [cartItems]);
 
-  // product: API product; opts: { size, color, quantity }
+  // product: API product; opts: { size, color, option, price, quantity }
   const addToCart = (product, opts = {}) => {
-    const { size = null, color = null, quantity = 1 } = opts;
-    const key = lineKey(product.id, size, color);
+    const { size = null, color = null, option = null, price = null, quantity = 1 } = opts;
+    const key = [lineKey(product.id, size, color), option || ''].join('::');
     const item = {
       key,
       id: product.id,
       name: product.name,
-      price: parseFloat(product.price) || 0,
+      price: price != null ? parseFloat(price) : (parseFloat(product.price) || 0),
       image: productImage(product),
       size,
       color,
+      option,
     };
 
     const existing = cartItems.find((i) => i.key === key);
