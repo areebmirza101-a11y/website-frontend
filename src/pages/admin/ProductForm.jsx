@@ -359,7 +359,7 @@ const ProductForm = () => {
                         setForm((f) => ({ ...f, options: next }));
                       }}
                       placeholder="Option name (e.g. Pant and Shirt)"
-                      className={input + ' flex-1'}
+                      className={input + ' flex-1 min-w-0'}
                     />
                     <input
                       type="number"
@@ -371,7 +371,7 @@ const ProductForm = () => {
                         setForm((f) => ({ ...f, options: next }));
                       }}
                       placeholder="Price ($)"
-                      className={input + ' w-32'}
+                      className="w-32 shrink-0 px-4 py-2.5 rounded-xl border border-gray-200 focus:border-ink focus:ring-0 outline-none text-sm"
                     />
                     <button
                       type="button"
