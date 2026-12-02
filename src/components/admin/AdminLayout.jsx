@@ -36,7 +36,7 @@ const AdminLayout = ({ children }) => {
     const loadCounts = async () => {
       try {
         const [orders, messages] = await Promise.all([
-          orderApi.list().catch(() => []),
+          orderApi.listAll().catch(() => []),
           contactApi.list().catch(() => []),
         ]);
         if (!active) return;
