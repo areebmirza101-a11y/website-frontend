@@ -19,6 +19,7 @@ const UserProductDetails = () => {
   const [activeImg, setActiveImg] = useState(null);
   const [size, setSize] = useState(null);
   const [selectedOption, setSelectedOption] = useState(null);
+  const [validationErr, setValidationErr] = useState({ size: false, option: false });
   const [color, setColor] = useState(null);
   const [isAdded, setIsAdded] = useState(false);
   const [error, setError] = useState(null);
@@ -71,10 +72,14 @@ const UserProductDetails = () => {
   const soldOut = product.stock <= 0;
   const handleAddToCart = () => {
     if (soldOut) return;
-    if (product.options?.length > 0 && !selectedOption) {
-      toast.error('Please select an option');
+    const displaySizes = product.sizes?.length > 0 ? product.sizes : (product.size_guide ? product.size_guide.rows.map((r) => r[0]) : []);
+    const needsSize = displaySizes.length > 0 && !size;
+    const needsOption = product.options?.length > 0 && !selectedOption;
+    if (needsSize || needsOption) {
+      setValidationErr({ size: needsSize, option: needsOption });
       return;
     }
+    setValidationErr({ size: false, option: false });
     addToCart(product, {
       size,
       color,
@@ -304,14 +309,18 @@ const UserProductDetails = () => {
                   </div>
                   <select
                     value={size || ''}
-                    onChange={(e) => setSize(e.target.value || null)}
-                    className="w-full px-4 py-3 rounded-lg border border-gray-300 bg-white text-sm text-ink focus:outline-none focus:border-ink"
+                    onChange={(e) => {
+                      setSize(e.target.value || null);
+                      setValidationErr((v) => ({ ...v, size: false }));
+                    }}
+                    className={`w-full px-4 py-3 rounded-lg border bg-white text-sm text-ink focus:outline-none ${validationErr.size ? 'border-red-500 ring-1 ring-red-500' : 'border-gray-300 focus:border-ink'}`}
                   >
                     <option value="">Choose an option</option>
                     {displaySizes.map((s) => (
                       <option key={s} value={s}>{s}</option>
                     ))}
                   </select>
+                  {validationErr.size && <p className="text-xs text-red-600 mt-1">Please select a size</p>}
                 </div>
               ) : null;
             })()}
@@ -325,8 +334,9 @@ const UserProductDetails = () => {
                   onChange={(e) => {
                     const found = product.options.find((o) => o.label === e.target.value);
                     setSelectedOption(found || null);
+                    setValidationErr((v) => ({ ...v, option: false }));
                   }}
-                  className="w-full px-4 py-3 rounded-lg border border-gray-300 bg-white text-sm text-ink focus:outline-none focus:border-ink"
+                  className={`w-full px-4 py-3 rounded-lg border bg-white text-sm text-ink focus:outline-none ${validationErr.option ? 'border-red-500 ring-1 ring-red-500' : 'border-gray-300 focus:border-ink'}`}
                 >
                   <option value="">Choose an option</option>
                   {product.options.map((opt, idx) => (
@@ -335,6 +345,7 @@ const UserProductDetails = () => {
                     </option>
                   ))}
                 </select>
+                {validationErr.option && <p className="text-xs text-red-600 mt-1">Please select an option</p>}
               </div>
             )}
 
