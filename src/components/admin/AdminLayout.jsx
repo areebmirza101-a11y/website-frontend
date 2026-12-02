@@ -40,10 +40,10 @@ const AdminLayout = ({ children }) => {
           contactApi.list().catch(() => []),
         ]);
         if (!active) return;
-        const pendingOrders = Array.isArray(orders) ? orders.filter((o) => o.status === 'pending').length : 0;
-        const unreadMsgs = Array.isArray(messages)
-          ? messages.filter((m) => !m.is_read && !m.read && m.subject !== 'Newsletter Subscription').length
-          : 0;
+        const orderList = Array.isArray(orders) ? orders : (orders?.orders || orders?.data || []);
+        const msgList = Array.isArray(messages) ? messages : (messages?.messages || messages?.data || []);
+        const pendingOrders = orderList.filter((o) => o.status === 'pending').length;
+        const unreadMsgs = msgList.filter((m) => !m.is_read && !m.read && m.subject !== 'Newsletter Subscription').length;
         setBadges({ orders: pendingOrders, messages: unreadMsgs });
       } catch {}
     };
