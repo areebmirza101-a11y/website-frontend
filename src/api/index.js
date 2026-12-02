@@ -68,6 +68,7 @@ export const adminApi = {
   },
   customers: () => apiFetch('/admin/customers', { auth: true }),
   customer: (id) => apiFetch(`/admin/customers/${id}`, { auth: true }),
+  createCustomer: (body) => apiFetch('/admin/customers', { method: 'POST', body, auth: true }),
   deleteCustomer: (id) => apiFetch(`/admin/customers/${id}`, { method: 'DELETE', auth: true }),
 };
 

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Users, ArrowLeft, Mail, Package, ShoppingBag, Calendar, Trash2, AlertTriangle } from 'lucide-react';
+import { Users, ArrowLeft, Mail, Package, ShoppingBag, Calendar, Trash2, AlertTriangle, Plus, X } from 'lucide-react';
 import { adminApi } from '../../api';
 import { money } from '../../lib/format';
 import { useAdminTitle } from '../../components/admin/useAdminTitle';
@@ -136,6 +136,75 @@ const ConfirmDelete = ({ customer, busy, onCancel, onConfirm }) => (
   </div>
 );
 
+/* ---- Add customer modal ---- */
+const AddCustomerModal = ({ onClose, onAdded }) => {
+  const [email, setEmail] = useState('');
+  const [name, setName] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState(null);
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setErr(null);
+    setBusy(true);
+    try {
+      const created = await adminApi.createCustomer({ email, name });
+      onAdded(created);
+      onClose();
+    } catch (error) {
+      setErr(error.message || 'Failed to add customer');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4" onClick={onClose}>
+      <div className="bg-white rounded-2xl shadow-xl max-w-md w-full p-6" onClick={(e) => e.stopPropagation()}>
+        <div className="flex items-center justify-between mb-4">
+          <h3 className="text-lg font-bold text-gray-900">Add Customer</h3>
+          <button onClick={onClose} className="p-1 rounded-lg text-gray-400 hover:text-gray-600 hover:bg-gray-100">
+            <X className="h-5 w-5" />
+          </button>
+        </div>
+        <form onSubmit={handleSubmit} className="space-y-4">
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-1">Email *</label>
+            <input
+              type="email"
+              required
+              autoFocus
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              placeholder="customer@example.com"
+              className="w-full px-4 py-2 rounded-xl border border-gray-200 text-sm focus:ring-gray-900 focus:border-gray-900 outline-none"
+            />
+          </div>
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-1">Name <span className="text-gray-400 font-normal">(optional)</span></label>
+            <input
+              type="text"
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              placeholder="Customer name"
+              className="w-full px-4 py-2 rounded-xl border border-gray-200 text-sm focus:ring-gray-900 focus:border-gray-900 outline-none"
+            />
+          </div>
+          {err && <p className="text-sm text-red-600">{err}</p>}
+          <div className="flex justify-end gap-3 pt-2">
+            <button type="button" onClick={onClose} disabled={busy} className="px-4 py-2 rounded-xl text-sm font-medium text-gray-600 hover:bg-gray-100 disabled:opacity-50">
+              Cancel
+            </button>
+            <button type="submit" disabled={busy} className="px-4 py-2 rounded-xl text-sm font-semibold bg-gray-900 text-white hover:bg-gray-800 disabled:opacity-50">
+              {busy ? 'Adding…' : 'Add Customer'}
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  );
+};
+
 /* ---- List of all customers ---- */
 const AdminCustomers = () => {
   const [customers, setCustomers] = useState(null);
@@ -143,6 +212,7 @@ const AdminCustomers = () => {
   const [selected, setSelected] = useState(null);
   const [q, setQ] = useState('');
   const [toDelete, setToDelete] = useState(null);
+  const [showAdd, setShowAdd] = useState(false);
   const [busy, setBusy] = useState(false);
 
   useAdminTitle('Customers');
@@ -177,7 +247,19 @@ const AdminCustomers = () => {
   return (
     <div>
       {toDelete && <ConfirmDelete customer={toDelete} busy={busy} onCancel={() => setToDelete(null)} onConfirm={handleDelete} />}
+      {showAdd && (
+        <AddCustomerModal
+          onClose={() => setShowAdd(false)}
+          onAdded={(created) => setCustomers((prev) => [created, ...(prev || [])])}
+        />
+      )}
       <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
+        <button
+          onClick={() => setShowAdd(true)}
+          className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-gray-900 text-white text-sm font-semibold hover:bg-gray-800 transition-colors"
+        >
+          <Plus className="h-4 w-4" /> Add Customer
+        </button>
         <div className="flex items-center gap-2 text-sm text-gray-500">
           <Users className="h-5 w-5" />
           <span>{customers.length} registered customer{customers.length === 1 ? '' : 's'}</span>
