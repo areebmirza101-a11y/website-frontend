@@ -81,25 +81,23 @@ const AdminLayout = ({ children }) => {
                 to={item.to}
                 end={item.end}
                 className={({ isActive }) =>
-                  `flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-all duration-300 ${
+                  `relative flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-all duration-300 ${
                     isActive ? 'bg-white text-gray-900 translate-x-2' : 'text-gray-400 hover:bg-gray-800 hover:text-white hover:translate-x-1'
                   }`
                 }
               >
-                <div className="relative shrink-0">
-                  <item.icon className="h-5 w-5" />
-                  {item.to === '/admin/orders' && badges.orders > 0 && (
-                    <span className="absolute -top-1.5 -right-1.5 min-w-[16px] h-4 px-1 rounded-full bg-red-500 text-white text-[10px] font-bold flex items-center justify-center leading-none">
-                      {badges.orders}
-                    </span>
-                  )}
-                  {item.to === '/admin/messages' && badges.messages > 0 && (
-                    <span className="absolute -top-1.5 -right-1.5 min-w-[16px] h-4 px-1 rounded-full bg-red-500 text-white text-[10px] font-bold flex items-center justify-center leading-none">
-                      {badges.messages}
-                    </span>
-                  )}
-                </div>
+                <item.icon className="h-5 w-5 shrink-0" />
                 <span className="flex-1">{item.label}</span>
+                {item.to === '/admin/orders' && badges.orders > 0 && (
+                  <span className="absolute top-1.5 right-2 min-w-[18px] h-[18px] px-1 rounded-full bg-red-500 text-white text-[10px] font-bold flex items-center justify-center leading-none">
+                    {badges.orders}
+                  </span>
+                )}
+                {item.to === '/admin/messages' && badges.messages > 0 && (
+                  <span className="absolute top-1.5 right-2 min-w-[18px] h-[18px] px-1 rounded-full bg-red-500 text-white text-[10px] font-bold flex items-center justify-center leading-none">
+                    {badges.messages}
+                  </span>
+                )}
               </NavLink>
             ))}
           </nav>
