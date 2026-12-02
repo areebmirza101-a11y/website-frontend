@@ -86,18 +86,20 @@ const AdminLayout = ({ children }) => {
                   }`
                 }
               >
-                <item.icon className="h-5 w-5" />
+                <div className="relative shrink-0">
+                  <item.icon className="h-5 w-5" />
+                  {item.to === '/admin/orders' && badges.orders > 0 && (
+                    <span className="absolute -top-1.5 -right-1.5 min-w-[16px] h-4 px-1 rounded-full bg-red-500 text-white text-[10px] font-bold flex items-center justify-center leading-none">
+                      {badges.orders}
+                    </span>
+                  )}
+                  {item.to === '/admin/messages' && badges.messages > 0 && (
+                    <span className="absolute -top-1.5 -right-1.5 min-w-[16px] h-4 px-1 rounded-full bg-red-500 text-white text-[10px] font-bold flex items-center justify-center leading-none">
+                      {badges.messages}
+                    </span>
+                  )}
+                </div>
                 <span className="flex-1">{item.label}</span>
-                {item.to === '/admin/orders' && badges.orders > 0 && (
-                  <span className="bg-red-500 text-white text-[11px] font-bold px-2 py-0.5 rounded-full leading-none">
-                    {badges.orders}
-                  </span>
-                )}
-                {item.to === '/admin/messages' && badges.messages > 0 && (
-                  <span className="bg-red-500 text-white text-[11px] font-bold px-2 py-0.5 rounded-full leading-none">
-                    {badges.messages}
-                  </span>
-                )}
               </NavLink>
             ))}
           </nav>
