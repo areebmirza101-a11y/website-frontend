@@ -67,6 +67,7 @@ const AdminMessages = () => {
         setSelectedMessage((prev) => ({ ...prev, read: newStatus }));
       }
       toast.success(newStatus ? 'Marked as read' : 'Marked as unread');
+      window.dispatchEvent(new Event('admin:counts-changed'));
     } catch (err) {
       toast.error(err.message || 'Failed to update message status');
     }
@@ -84,6 +85,7 @@ const AdminMessages = () => {
             setSelectedMessage(null);
           }
           toast.success('Message deleted successfully');
+          window.dispatchEvent(new Event('admin:counts-changed'));
         } catch (err) {
           toast.error(err.message || 'Failed to delete message');
         }

@@ -34,6 +34,7 @@ const AdminOrders = () => {
 
   const changeStatus = async (id, status) => {
     const updated = await orderApi.updateStatus(id, { status });
+    window.dispatchEvent(new Event('admin:counts-changed'));
     setOrders((prev) => prev.map((o) => (o.id === id ? { ...o, status: updated.status } : o)));
     toast.success(`Order #${id} status updated to "${status}"`);
   };
@@ -52,6 +53,7 @@ const AdminOrders = () => {
           await orderApi.delete(id);
           setOrders((prev) => prev.filter((o) => o.id !== id));
           toast.success(`Order #${id} deleted successfully`);
+          window.dispatchEvent(new Event('admin:counts-changed'));
         } catch (err) {
           toast.error(err.message || 'Failed to delete order');
         }

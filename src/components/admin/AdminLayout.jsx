@@ -49,7 +49,12 @@ const AdminLayout = ({ children }) => {
     };
     loadCounts();
     window.addEventListener('focus', loadCounts);
-    return () => { active = false; window.removeEventListener('focus', loadCounts); };
+    window.addEventListener('admin:counts-changed', loadCounts);
+    return () => {
+      active = false;
+      window.removeEventListener('focus', loadCounts);
+      window.removeEventListener('admin:counts-changed', loadCounts);
+    };
   }, [location.pathname]);
 
   useEffect(() => {
