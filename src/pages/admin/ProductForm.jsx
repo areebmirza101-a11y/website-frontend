@@ -295,7 +295,7 @@ const ProductForm = () => {
                   <select
                     value=""
                     onChange={(e) => e.target.value && setForm((f) => ({ ...f, sizes: e.target.value }))}
-                    className="text-xs border border-gray-200 rounded-lg px-2 py-1 text-gray-600 bg-gray-50"
+                    className="text-xs border border-gray-200 rounded-lg pl-2.5 pr-7 py-1 text-gray-600 bg-gray-50"
                   >
                     <option value="">Use saved sizes…</option>
                     {sizePresets.map((sp, i) => (
@@ -326,7 +326,7 @@ const ProductForm = () => {
                       const chosen = optionPresets[parseInt(e.target.value, 10)];
                       if (chosen) setForm((f) => ({ ...f, options: chosen.map((o) => ({ ...o })) }));
                     }}
-                    className="text-xs border border-gray-200 rounded-lg px-2 py-1 text-gray-600 bg-gray-50"
+                    className="text-xs border border-gray-200 rounded-lg pl-2.5 pr-7 py-1 text-gray-600 bg-gray-50"
                   >
                     <option value="">Use saved options…</option>
                     {optionPresets.map((op, i) => (
